@@ -1,0 +1,10 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Generated tests">
+    <test name="Generated from the test-case sheet">
+        <classes>
+            <class name="tests.PatientSearchTest"/>
+            <class name="tests.PortalAuthenticationTest"/>
+            <class name="tests.PortalNavigationTest"/>
+        </classes>
+    </test>
+</suite>

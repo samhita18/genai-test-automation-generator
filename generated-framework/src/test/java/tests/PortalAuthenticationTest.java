@@ -1,37 +1,21 @@
 package tests;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 public class PortalAuthenticationTest extends BaseTest {
 
-    @Test(description = "TC_SMIT_01 - Login to SMIT Portal")
-    public void loginPortal() throws InterruptedException {
-        driver.get("https://portal.example.com/SMITPortal/Guest/Login.htm");
-        WebElement usernameField = waitForElement(By.id("cmusername"));
-        WebElement passwordField = waitForElement(By.id("cmpassword"));
-        WebElement loginButton = waitForElement(By.xpath("//button[@type='submit' and contains(@class,'btn-primary')]"));
-
-        log.info("Entering username and password");
-        usernameField.sendKeys("test_user");
-        passwordField.sendKeys("test_password");
-        loginButton.click();
-
-        // Wait for page to load after login
-        Thread.sleep(3000);
-        
-        // Check if we're no longer on the login page (successful login)
-        String currentUrl = driver.getCurrentUrl();
-        log.info("Current URL after login: " + currentUrl);
-        
-        // Validate successful login by checking URL change or page title
-        boolean loginSuccessful = !currentUrl.contains("Login") || 
-                                 !driver.getTitle().contains("Login") ||
-                                 driver.findElements(By.id("cmusername")).isEmpty();
-        
-        log.info("Validating successful login");
-        Assert.assertTrue(loginSuccessful, "Login should redirect away from login page");
+    @Test(description = "TC_SMIT_01: Login to the SMIT portal")
+    public void loginPortal_TC_SMIT_01() {
+        // Navigate to the Welldoc SMIT Portal
+        loginPage.open();
+        // Enter the Username and Password to login
+        loginPage.enterUsername("test_user");
+        loginPage.enterPassword("test_password");
+        loginPage.clickLoginButton();
+        // Expected: System should allow the user to successfully login if they provided the correct credentials
+        Assert.assertTrue(patientsPage.isOpen(), "should be on the patients page");
+        Assert.assertTrue(navigation.isComplete(), "every menu link should be visible");
     }
 }

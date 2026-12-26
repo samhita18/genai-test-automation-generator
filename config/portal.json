@@ -1,0 +1,51 @@
+{
+  "defaultUser": { "username": "test_user", "password": "test_password" },
+  "landingPage": "patients",
+  "pages": {
+    "login": {
+      "path": "/login",
+      "title": "Login",
+      "names": ["login", "portal"],
+      "elements": {
+        "username":      { "kind": "input",   "css": "#cmusername",               "names": ["username", "user name"], "required": true },
+        "password":      { "kind": "input",   "css": "#cmpassword",               "names": ["password"],              "required": true },
+        "loginButton":   { "kind": "button",  "css": "button[type='submit']",     "names": ["login button", "login"], "required": true },
+        "loginForm":     { "kind": "message", "css": "#loginForm",                "names": ["login form"],            "required": true },
+        "loginError":    { "kind": "message", "css": "#loginError",               "names": ["error message", "invalid credentials"] },
+        "requiredError": { "kind": "message", "css": "#requiredError",            "names": ["validation error", "empty fields"] }
+      }
+    },
+    "patients": {
+      "path": "/patients",
+      "title": "Patient List",
+      "names": ["patient search", "patient list", "patients", "patient"],
+      "navLink": "nav a[data-page='patients']",
+      "elements": {
+        "searchBox":    { "kind": "input",   "css": "#NameSearch",            "names": ["search field", "search criteria", "search box"], "required": true },
+        "searchButton": { "kind": "button",  "css": "#searchButton",          "names": ["search button", "search"],                       "required": true },
+        "results":      { "kind": "list",    "css": "#results li",            "names": ["search results", "results"] },
+        "pageError":    { "kind": "message", "css": ".server-error",          "names": ["server error"] }
+      }
+    },
+    "messages": {
+      "path": "/messages",
+      "title": "Messages",
+      "names": ["messages", "message"],
+      "navLink": "nav a[data-page='messages']",
+      "elements": {
+        "messageBox": { "kind": "input",  "css": "#messageText", "names": ["message box"], "required": true },
+        "sendButton": { "kind": "button", "css": "#sendButton",  "names": ["send button"], "required": true }
+      }
+    },
+    "dashboard": {
+      "path": "/dashboard",
+      "title": "Dashboard",
+      "names": ["dashboard", "home"],
+      "navLink": "nav a[data-page='dashboard']",
+      "elements": {
+        "summary": { "kind": "message", "css": "#summary", "names": ["summary"], "required": true }
+      }
+    }
+  },
+  "logoutLink": "#logout"
+}

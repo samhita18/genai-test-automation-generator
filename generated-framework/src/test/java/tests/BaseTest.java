@@ -1,67 +1,46 @@
 package tests;
 
-import io.github.bonigarcia.wdm.WebDriverManager;
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
-import pages.LoginPage;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import pages.*;
 
-import java.time.Duration;
-import java.util.logging.Logger;
+/** A fresh browser for every test, so no test depends on what another one left behind. */
+public abstract class BaseTest {
 
-public class BaseTest {
-    protected static WebDriver driver;
-    protected static LoginPage loginPage;
-    protected static final Logger log = Logger.getLogger(BaseTest.class.getName());
-    private static boolean isDriverInitialized = false;
+    protected WebDriver driver;
+    protected NavigationBar navigation;
+    protected LoginPage loginPage;
+    protected PatientsPage patientsPage;
+    protected MessagesPage messagesPage;
+    protected DashboardPage dashboardPage;
 
-    @BeforeClass
-    public void setUp() {
-        if (!isDriverInitialized) {
-            WebDriverManager.chromedriver().setup();
-            driver = new ChromeDriver();
-            driver.manage().window().maximize();
-            loginPage = new LoginPage(driver);
-            isDriverInitialized = true;
-            log.info("Global browser session initialized");
-        }
+    @BeforeMethod
+    public void startBrowser() {
+        ChromeOptions options = new ChromeOptions();
+        if (!Boolean.getBoolean("headed")) options.addArguments("--headless=new");
+        options.addArguments("--window-size=1280,900", "--no-sandbox", "--disable-dev-shm-usage");
+        driver = new ChromeDriver(options);
+        navigation = new NavigationBar(driver);
+        loginPage = new LoginPage(driver);
+        patientsPage = new PatientsPage(driver);
+        messagesPage = new MessagesPage(driver);
+        dashboardPage = new DashboardPage(driver);
     }
 
-    @AfterClass
-    public void tearDown() {
-        // Don't close the driver here - let it run for all test classes
-        // The driver will be closed when all tests are complete
-    }
-    
-    // Static method to close driver when all tests are done
-    public static void closeGlobalDriver() {
-        if (driver != null) {
-            driver.quit();
-            isDriverInitialized = false;
-            log.info("Global browser session closed");
-        }
+    @AfterMethod(alwaysRun = true)
+    public void closeBrowser() {
+        if (driver != null) driver.quit();
     }
 
-    public void login() {
-        loginPage.navigateToLoginPage();
-        loginPage.login("test_user", "test_password");
-    }
-
-    protected WebElement waitForElement(By by) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        return wait.until(ExpectedConditions.presenceOfElementLocated(by));
-    }
-
-    public void logInfo(String message) {
-        log.info(message);
-    }
-
-    public void logError(String message) {
-        log.severe(message);
+    protected void login(String username, String password) {
+        loginPage.open();
+        loginPage.enterUsername(username);
+        loginPage.enterPassword(password);
+        loginPage.clickLoginButton();
+        Assert.assertTrue(patientsPage.isOpen(), "login should work before the test starts");
     }
 }
