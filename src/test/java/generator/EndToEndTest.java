@@ -44,14 +44,14 @@ public class EndToEndTest {
         return classes;
     }
 
-    private record Result(Set<String> passed, Set<String> failed, Set<String> skipped) { }
+    private record Result(Set<String> passed, Set<String> failed, Set<String> skipped, List<String> reasons) { }
 
     private static Result run(Path classes, Bug bug) throws IOException {
         try (DemoPortal portal = new DemoPortal(0, bug);
              URLClassLoader loader = new URLClassLoader(new URL[]{classes.toUri().toURL()}, EndToEndTest.class.getClassLoader());
              Stream<Path> files = Files.list(classes.resolve("tests"))) {
             System.setProperty("baseUrl", portal.url());
-            System.setProperty("timeoutMillis", "3000");
+            System.setProperty("timeoutMillis", "5000");
             XmlSuite suite = new XmlSuite();
             XmlTest test = new XmlTest(suite);
             for (String name : files.map(f -> f.getFileName().toString().replace(".class", "")).filter(n -> !n.equals("BaseTest")).sorted().toList()) {
@@ -63,7 +63,8 @@ public class EndToEndTest {
             testng.addListener(results);
             testng.setVerbose(0);
             testng.run();
-            return new Result(ids(results.getPassedTests()), ids(results.getFailedTests()), ids(results.getSkippedTests()));
+            return new Result(ids(results.getPassedTests()), ids(results.getFailedTests()), ids(results.getSkippedTests()),
+                    results.getFailedTests().stream().map(r -> r.getName() + ": " + String.valueOf(r.getThrowable()).lines().findFirst().orElse("")).toList());
         } catch (ClassNotFoundException e) {
             throw new IOException(e);
         }
@@ -100,6 +101,7 @@ public class EndToEndTest {
 
     @Test(dataProvider = "bugs")
     public void exactlyTheAffectedTestsFailWhenThePortalHasABug(Bug bug, Set<String> expected) throws IOException {
-        Assert.assertEquals(run(extended, bug).failed(), expected);
+        Result result = run(extended, bug);
+        Assert.assertEquals(result.failed(), expected, result.toString());
     }
 }

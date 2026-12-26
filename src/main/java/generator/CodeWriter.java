@@ -216,6 +216,8 @@ public final class CodeWriter {
                 import org.testng.annotations.BeforeMethod;
                 import pages.*;
 
+                import java.util.Map;
+
                 /** A fresh browser for every test, so no test depends on what another one left behind. */
                 public abstract class BaseTest {
 
@@ -227,6 +229,11 @@ public final class CodeWriter {
                         ChromeOptions options = new ChromeOptions();
                         if (!Boolean.getBoolean("headed")) options.addArguments("--headless=new");
                         options.addArguments("--window-size=1280,900", "--no-sandbox", "--disable-dev-shm-usage");
+                        // Chrome's "Change your password" warning opens over the page after a login and swallows clicks
+                        options.setExperimentalOption("prefs", Map.of(
+                                "credentials_enable_service", false,
+                                "profile.password_manager_enabled", false,
+                                "profile.password_manager_leak_detection", false));
                         driver = new ChromeDriver(options);
                         navigation = new NavigationBar(driver);
                 %s    }
