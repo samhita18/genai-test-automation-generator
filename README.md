@@ -74,12 +74,6 @@ Add `-Dheaded=true` to the last command to watch the browser. To see a test catc
 - `config/portal.json` is written by hand.
 - Results come from a demo portal, not from a production application.
 
-## Hackathon version and version 2
-
-The hackathon version was built by a team; my part was the Excel reader, the test-case model and the generator class. It won, but it had real gaps: without an LLM running its output did not compile, and some tests asserted nothing. Version 2 is a rewrite that fixes this. The original code is in this repo's first commit.
-
-> The hackathon's portal address, logins and patient names were replaced with placeholders.
-
 ## Contact
 
 [LinkedIn](https://linkedin.com/in/harisamhita) · hari.samhita18@gmail.com
